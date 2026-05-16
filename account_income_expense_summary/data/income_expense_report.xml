@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo auto_sequence="1">
+
+    <record id="income_expense_summary_report" model="account.report">
+        <field name="name">Resumen Ingresos y Gastos</field>
+        <field name="filter_date_range" eval="False"/>
+        <field name="filter_period_comparison" eval="False"/>
+        <field name="filter_show_draft" eval="False"/>
+        <field name="filter_unfold_all" eval="True"/>
+        <field name="filter_hide_0_lines">never</field>
+        <field name="filter_multi_company">selector</field>
+        <field name="default_opening_date_filter">today</field>
+        <field name="custom_handler_model_id" ref="model_account_income_expense_report_handler"/>
+        <field name="column_ids">
+            <record id="income_expense_report_balance" model="account.report.column">
+                <field name="name">Saldo</field>
+                <field name="expression_label">balance</field>
+            </record>
+        </field>
+        <field name="line_ids">
+            <record id="income_expense_income_line" model="account.report.line">
+                <field name="name">Ingresos</field>
+                <field name="groupby">account_id</field>
+                <field name="foldable" eval="True"/>
+                <field name="expression_ids">
+                    <record id="income_line_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">custom</field>
+                        <field name="formula">_report_custom_engine_income</field>
+                        <field name="subformula">balance</field>
+                        <field name="date_scope">from_beginning</field>
+                    </record>
+                </field>
+            </record>
+            <record id="income_expense_expense_line" model="account.report.line">
+                <field name="name">Gastos</field>
+                <field name="groupby">account_id</field>
+                <field name="foldable" eval="True"/>
+                <field name="expression_ids">
+                    <record id="expense_line_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">custom</field>
+                        <field name="formula">_report_custom_engine_expense</field>
+                        <field name="subformula">balance</field>
+                        <field name="date_scope">from_beginning</field>
+                    </record>
+                </field>
+            </record>
+        </field>
+    </record>
+
+    <record id="action_income_expense_summary_report" model="ir.actions.client">
+        <field name="name">Resumen Ingresos y Gastos</field>
+        <field name="tag">account_report</field>
+        <field name="path">income-expense-summary</field>
+        <field name="context" eval="{'report_id': ref('account_income_expense_summary.income_expense_summary_report')}"/>
+    </record>
+
+    <menuitem id="menu_income_expense_summary_report" name="Resumen Ingresos y Gastos" action="action_income_expense_summary_report" parent="account.account_reports_management_menu" sequence="20" groups="account.group_account_readonly,account.group_account_basic"/>
+
+</odoo>
